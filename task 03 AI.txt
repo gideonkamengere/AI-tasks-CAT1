@@ -1,0 +1,64 @@
+/*
+ * Task: 03 - Prolog Family Tree
+ * Student Name: Gideon
+ * Date: May 2026
+ * Description: A logic knowledge base mapping a family tree with rules 
+ *              for various relationships.
+ */
+
+% --- Facts (Gender) ---
+male(arthur).    % Grandfather
+male(robert).    % Father
+male(thomas).    % Uncle
+male(gideon).    % Child (You)
+male(peter).     % Cousin
+
+female(martha).  % Grandmother
+female(lucy).    % Mother
+female(sarah).   % Aunt
+female(alice).   % Sister / Child
+female(jane).    % Cousin
+
+% --- Facts (Parentage: parent(Parent, Child)) ---
+% Grandparents
+parent(arthur, robert).
+parent(arthur, thomas).
+parent(martha, robert).
+parent(martha, thomas).
+
+% Parents
+parent(robert, gideon).
+parent(robert, alice).
+parent(lucy, gideon).
+parent(lucy, alice).
+
+% Aunt/Uncle
+parent(thomas, peter).
+parent(thomas, jane).
+parent(sarah, peter).
+parent(sarah, jane).
+
+% --- Rules ---
+% X is a father of Y if X is a parent of Y and X is male.
+father(X, Y) :- parent(X, Y), male(X).
+
+% X is a mother of Y if X is a parent of Y and X is female.
+mother(X, Y) :- parent(X, Y), female(X).
+
+% X is a grandparent of Y if X is a parent of Z, and Z is a parent of Y.
+grandparent(X, Y) :- parent(X, Z), parent(Z, Y).
+
+% X is a grandchild of Y if Y is a grandparent of X.
+grandchild(X, Y) :- grandparent(Y, X).
+
+% X is a sibling of Y if they share a parent and are not the same person.
+sibling(X, Y) :- parent(Z, X), parent(Z, Y), X \= Y.
+
+% X is an uncle of Y if X is a male sibling of Y's parent.
+uncle(X, Y) :- sibling(X, Z), parent(Z, Y), male(X).
+
+% X is an aunt of Y if X is a female sibling of Y's parent.
+aunt(X, Y) :- sibling(X, Z), parent(Z, Y), female(X).
+
+% X is a cousin of Y if X's parent is a sibling of Y's parent.
+cousin(X, Y) :- parent(Z, X), sibling(Z, W), parent(W, Y).
